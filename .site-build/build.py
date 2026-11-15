@@ -714,6 +714,7 @@ def build(args: argparse.Namespace) -> None:
             if len(page.output.parts) >= 3 and page.output.parts[0] == "editions"
         }
     )
+    current_edition_ids = [max(edition_ids, key=edition_key)] if edition_ids else []
 
     if PurePosixPath("index.html") not in reserved:
         links: list[tuple[str, str]] = []
@@ -750,7 +751,7 @@ def build(args: argparse.Namespace) -> None:
         )
         body.append("")
         page = generated_page(
-            "\n".join(body), "Editions", PurePosixPath("editions/index.html"), "generated:editions", edition_ids
+            "\n".join(body), "Editions", PurePosixPath("editions/index.html"), "generated:editions", current_edition_ids
         )
         reserve_output(reserved, page.output, page.source_label)
         pages.append(page)
@@ -762,7 +763,7 @@ def build(args: argparse.Namespace) -> None:
         index_body.extend(area_tree_markdown(area_children))
         index_body.append("")
         index_page = generated_page(
-            "\n".join(index_body), "Topics", PurePosixPath("areas/index.html"), "generated:areas", edition_ids
+            "\n".join(index_body), "Topics", PurePosixPath("areas/index.html"), "generated:areas", current_edition_ids
         )
         reserve_output(reserved, index_page.output, index_page.source_label)
         pages.append(index_page)
@@ -805,7 +806,7 @@ def build(args: argparse.Namespace) -> None:
             body.append("")
             output = PurePosixPath("areas") / PurePosixPath(area.slug) / "index.html"
             hub = generated_page(
-                "\n".join(body), area.title, output, f"generated:area:{area.slug}", edition_ids
+                "\n".join(body), area.title, output, f"generated:area:{area.slug}", current_edition_ids
             )
             reserve_output(reserved, hub.output, hub.source_label)
             pages.append(hub)
